@@ -21,7 +21,7 @@
 | Nom et prénom | Numéro d'étudiant | Adresse e-mail | Compte Git |
 |---|---|---|---|
 | Étudiant 1 | 004686 | johari.randria@gmail.com | johari-randria-arch |
-| Étudiant 2 | 004684 | | |
+| Étudiant 2 | 004684 | yoanoswalds@gmail.com |YoanOswalds |
 
 ---
 
@@ -32,8 +32,8 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | Étape | Responsable (E1, E2 ou les deux) | Début | Fin | Terminée (oui, non, partielle) |
 |---|---|---|---|---|
 | 1. Conception et base de données | E1 | 9:07 | 10:09 | oui |
-| 2. Requêtes SQL : activité et bénéfices | | | | |
-| 3. Pannes et disponibilité | | | | |
+| 2. Requêtes SQL : activité et bénéfices | E2 |10:15  |11:02|oui|
+| 3. Pannes et disponibilité | | | | 
 | 4. Salaire et pourcentages modifiables | | | | |
 | 5. Application web (3 pages) | | | | |
 | Bonus : interventions les plus rentables | | | | |
@@ -160,27 +160,57 @@ Jeu de données : 3 tracteurs, 3 chauffeurs, 4 parcelles, 12 interventions sur 3
 ### Demande 1 – Liste par jour des tracteurs et du chauffeur (hectares, recette, gasoil)
 
 ```sql
+SELECT tc.jour, t.model_tracteur AS tracteur, ch.nom AS chauffeur,
+       SUM(p.surface_ha) AS hectares,
+       SUM(i.recette) AS recette,
+       SUM(i.gasoil) AS gasoil
+FROM tract_chauff tc
+JOIN tracteur t     ON t.id_tracteur = tc.id_tracteur
+JOIN chauffeur ch   ON ch.id_chauffeur = tc.id_chauffeur
+JOIN intervention i ON i.id_tract_chauff = tc.id_tract_chauff
+JOIN parcelle p     ON p.id_parcelle = i.id_parcelle
+GROUP BY tc.id_tract_chauff
+ORDER BY tc.jour, t.model_tracteur;
 
 ```
 
 Résultat obtenu (copie du tableau ou capture) :
 
 ```text
+jour       | tracteur            | chauffeur | hectares | recette | gasoil
+2026-12-07 | John Deere 5050D    | Randria   | 3.0      | 360000  | 110000
+2026-12-07 | Kubota L5018        | Rabe      | 1.5      | 180000  | 60000
+2026-12-07 | Massey Ferguson 375 | Rakoto    | 6.5      | 750000  | 230000
+2026-12-08 | John Deere 5050D    | Rakoto    | 4.0      | 480000  | 150000
+2026-12-08 | Kubota L5018        | Randria   | 4.0      | 480000  | 150000
+2026-12-08 | Massey Ferguson 375 | Rabe      | 3.0      | 350000  | 100000
+2026-12-09 | John Deere 5050D    | Rabe      | 3.0      | 340000  | 105000
+2026-12-09 | Kubota L5018        | Rakoto    | 4.0      | 430000  | 130000
+2026-12-09 | Massey Ferguson 375 | Randria   | 4.0      | 520000  | 160000
 
 ```
 
-Difficultés rencontrées :
+Difficultés rencontrées : le choix du table sur le from et les approches utiliser comme groupe by
 
 ### Demande 2 – Total du bénéfice par tracteur
 
 ```sql
-
+SELECT t.model_tracteur AS tracteur,
+       SUM(i.recette - i.gasoil) AS benefice
+FROM intervention i
+JOIN tract_chauff tc ON tc.id_tract_chauff = i.id_tract_chauff
+JOIN tracteur t      ON t.id_tracteur = tc.id_tracteur
+GROUP BY t.id_tracteur
+ORDER BY t.id_tracteur;
 ```
 
 Résultat obtenu :
 
 ```text
-
+tracteur            | benefice
+Massey Ferguson 375 | 1130000
+Kubota L5018        | 750000
+John Deere 5050D    | 815000
 ```
 
 Vérification manuelle d'au moins un total (calcul à la main) :
@@ -188,13 +218,21 @@ Vérification manuelle d'au moins un total (calcul à la main) :
 ### Demande 3 – Total du bénéfice par jour
 
 ```sql
-
+SELECT tc.jour,
+       SUM(i.recette - i.gasoil) AS benefice
+FROM intervention i
+JOIN tract_chauff tc ON tc.id_tract_chauff = i.id_tract_chauff
+GROUP BY tc.jour
+ORDER BY tc.jour;
 ```
 
 Résultat obtenu :
 
 ```text
-
+jour       | benefice
+2026-12-07 | 890000
+2026-12-08 | 910000
+2026-12-09 | 895000
 ```
 
 ---
