@@ -35,17 +35,19 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | 2. Requêtes SQL : activité et bénéfices | E2 |10:15  |11:02|oui|
 | 3. Pannes et disponibilité | E1 | 11:21 | 11:49 | oui |
 | 4. Salaire et pourcentages modifiables |E2 |11:10 | 11:45| oui|
-| 5. Application web (3 pages) | | | | |
-| Bonus : interventions les plus rentables | | | | |
-| Bonus : taux de pannes mensuel | | | | |
+| 5. Application web (3 pages) | E2, E1 |  | | non |
+| Bonus : interventions les plus rentables | E2 | | | non |
+| Bonus : taux de pannes mensuel | E1 | | | non |
+>>>>>>> dfdbb7d (ajout des principals commits)
 
 ### Commits principaux
 
 | Heure | Auteur | Message du commit | Étape concernée |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| 10:42 | E1 | Etape 1 : creation de la base de donnée | Creation des tables, insertion des données |
+| 11:35 | E2 | etape 2 | Execution des requettes demandees dans l'étape 2|
+| 12:00 | E1 | Etape 3 : Panne et dispo. note : raha tsy azonla ilay :date dia manome androany na date ao @ ordianla| Execution de requete demande dans l'étape 3|
+| 12:07 | E2 | Etape 4 | Execution des requetes sur les taux de pourcentage en rapport avec la recette obtenue|
 
 ---
 
