@@ -118,3 +118,50 @@ inserer($pdo, 'INSERT INTO taux_salaire (taux_bas, taux_haut, date_debut, date_f
 ]);
 
 echo "Base créée : database/app.sqlite\n";
+
+
+echo "\n Demande 1 : liste par jour \n";
+$res = $pdo->query('
+    SELECT tc.jour, t.model_tracteur AS tracteur, ch.nom AS chauffeur,
+           SUM(p.surface_ha) AS hectares,
+           SUM(i.recette) AS recette,
+           SUM(i.gasoil) AS gasoil
+    FROM tract_chauff tc
+    JOIN tracteur t     ON t.id_tracteur = tc.id_tracteur
+    JOIN chauffeur ch   ON ch.id_chauffeur = tc.id_chauffeur
+    JOIN intervention i ON i.id_tract_chauff = tc.id_tract_chauff
+    JOIN parcelle p     ON p.id_parcelle = i.id_parcelle
+    GROUP BY tc.id_tract_chauff
+    ORDER BY tc.jour, t.model_tracteur
+');
+foreach ($res as $l) {
+    echo $l['jour'], ' | ', $l['tracteur'], ' | ', $l['chauffeur'], ' | ',
+         $l['hectares'], ' | ', $l['recette'], ' | ', $l['gasoil'], "\n";
+}
+
+echo "\n Demande 2 : bénéfice par tracteur \n";
+$res = $pdo->query('
+    SELECT t.model_tracteur AS tracteur,
+           SUM(i.recette - i.gasoil) AS benefice
+    FROM intervention i
+    JOIN tract_chauff tc ON tc.id_tract_chauff = i.id_tract_chauff
+    JOIN tracteur t      ON t.id_tracteur = tc.id_tracteur
+    GROUP BY t.id_tracteur
+    ORDER BY t.id_tracteur
+');
+foreach ($res as $l) {
+    echo $l['tracteur'], ' | ', $l['benefice'], "\n";
+}
+
+echo "\n Demande 3 : bénéfice par jour \n";
+$res = $pdo->query('
+    SELECT tc.jour,
+           SUM(i.recette - i.gasoil) AS benefice
+    FROM intervention i
+    JOIN tract_chauff tc ON tc.id_tract_chauff = i.id_tract_chauff
+    GROUP BY tc.jour
+    ORDER BY tc.jour
+');
+foreach ($res as $l) {
+    echo $l['jour'], ' | ', $l['benefice'], "\n";
+}
