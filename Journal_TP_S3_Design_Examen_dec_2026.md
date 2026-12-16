@@ -262,12 +262,35 @@ Dates testées (au moins une date avec panne, une date sans panne, une date en l
 Règle appliquée : 20 % si recette journalière ≥ recette minimum, 6 % sinon.
 
 ```sql
-
+SELECT tc.jour, ch.nom AS chauffeur, t.model_tracteur AS tracteur,
+       SUM(i.recette) AS recette_jour, t.recette_min,
+       CASE WHEN SUM(i.recette) >= t.recette_min
+            THEN s.taux_haut ELSE s.taux_bas END AS taux,
+       SUM(i.recette) * CASE WHEN SUM(i.recette) >= t.recette_min
+            THEN s.taux_haut ELSE s.taux_bas END / 100 AS salaire
+FROM tract_chauff tc
+JOIN chauffeur ch   ON ch.id_chauffeur = tc.id_chauffeur
+JOIN tracteur t     ON t.id_tracteur = tc.id_tracteur
+JOIN intervention i ON i.id_tract_chauff = tc.id_tract_chauff
+JOIN taux_salaire s ON tc.jour >= s.date_debut
+                   AND (s.date_fin IS NULL OR tc.jour <= s.date_fin)
+GROUP BY tc.id_tract_chauff
+ORDER BY tc.jour, ch.nom;
 ```
 
 Résultat obtenu :
 
 ```text
+jour       | chauffeur | tracteur            | recette_jour | recette_min | taux | salaire
+2026-12-07 | Rabe      | Kubota L5018        | 180000       | 400000      | 6.0  | 10800.0
+2026-12-07 | Rakoto    | Massey Ferguson 375 | 750000       | 500000      | 20.0 | 150000.0
+2026-12-07 | Randria   | John Deere 5050D    | 360000       | 450000      | 6.0  | 21600.0
+2026-12-08 | Rabe      | Massey Ferguson 375 | 350000       | 500000      | 6.0  | 21000.0
+2026-12-08 | Rakoto    | John Deere 5050D    | 480000       | 450000      | 20.0 | 96000.0
+2026-12-08 | Randria   | Kubota L5018        | 480000       | 400000      | 20.0 | 96000.0
+2026-12-09 | Rabe      | John Deere 5050D    | 340000       | 450000      | 6.0  | 20400.0
+2026-12-09 | Rakoto    | Kubota L5018        | 430000       | 400000      | 20.0 | 86000.0
+2026-12-09 | Randria   | Massey Ferguson 375 | 520000       | 500000      | 20.0 | 104000.0
 
 ```
 
@@ -278,6 +301,14 @@ Méthode choisie pour conserver les anciens salaires corrects (historique, date 
 Schéma de la table des pourcentages :
 
 ```sql
+CREATE TABLE taux_salaire (
+    id_taux INTEGER PRIMARY KEY AUTOINCREMENT,
+    taux_bas REAL NOT NULL,
+    taux_haut REAL NOT NULL,
+    date_debut TEXT NOT NULL,
+    date_fin TEXT,
+    CHECK (date_fin IS NULL OR date_fin >= date_debut)
+);
 
 ```
 

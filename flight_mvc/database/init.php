@@ -165,3 +165,27 @@ $res = $pdo->query('
 foreach ($res as $l) {
     echo $l['jour'], ' | ', $l['benefice'], "\n";
 }
+
+
+echo "\n=== Demande 5 : salaire journalier ===\n";
+$res = $pdo->query('
+    SELECT tc.jour, ch.nom AS chauffeur, t.model_tracteur AS tracteur,
+           SUM(i.recette) AS recette_jour, t.recette_min,
+           CASE WHEN SUM(i.recette) >= t.recette_min
+                THEN s.taux_haut ELSE s.taux_bas END AS taux,
+           SUM(i.recette) * CASE WHEN SUM(i.recette) >= t.recette_min
+                THEN s.taux_haut ELSE s.taux_bas END / 100 AS salaire
+    FROM tract_chauff tc
+    JOIN chauffeur ch   ON ch.id_chauffeur = tc.id_chauffeur
+    JOIN tracteur t     ON t.id_tracteur = tc.id_tracteur
+    JOIN intervention i ON i.id_tract_chauff = tc.id_tract_chauff
+    JOIN taux_salaire s ON tc.jour >= s.date_debut
+                       AND (s.date_fin IS NULL OR tc.jour <= s.date_fin)
+    GROUP BY tc.id_tract_chauff
+    ORDER BY tc.jour, ch.nom
+');
+foreach ($res as $l) {
+    echo $l['jour'], ' | ', $l['chauffeur'], ' | ', $l['tracteur'], ' | ',
+         $l['recette_jour'], ' | ', $l['recette_min'], ' | ',
+         $l['taux'], ' | ', $l['salaire'], "\n";
+}
