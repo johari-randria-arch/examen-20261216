@@ -32,13 +32,8 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | Étape | Responsable (E1, E2 ou les deux) | Début | Fin | Terminée (oui, non, partielle) |
 |---|---|---|---|---|
 | 1. Conception et base de données | E1 | 9:07 | 10:09 | oui |
-<<<<<<< HEAD
 | 2. Requêtes SQL : activité et bénéfices | E2 |10:15  |11:02|oui|
-| 3. Pannes et disponibilité | | | | 
-=======
-| 2. Requêtes SQL : activité et bénéfices |  | | | |
 | 3. Pannes et disponibilité | E1 | 11:21 | 11:49 | oui |
->>>>>>> 8a03e34 (Etape 3 : Panne et dispo. note : raha tsy azonla ilay : date dia manome date androany na date ao @ ordianla)
 | 4. Salaire et pourcentages modifiables | | | | |
 | 5. Application web (3 pages) | | | | |
 | Bonus : interventions les plus rentables | | | | |
