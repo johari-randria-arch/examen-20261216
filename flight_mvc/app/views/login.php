@@ -1,4 +1,4 @@
-<?php ob_start(); ?>
+<?php ob_start(); $title = "Connexion"; ?>
 <h1>Connexion</h1>
 <?php if (!empty($error)): ?><p style="color:#b00"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <form method="post" action="/login">
